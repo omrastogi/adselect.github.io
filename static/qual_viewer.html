@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qualitative viewer — staging</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #101828; --muted: #586170; --line: #e6ebee; --light: #f4f7f8;
+      --accent: #18a99c; --gold: #e0a400;
+      --gpt: #8257e6; --qwen: #2f6bff; --adcraft: #18a99c;
+      --ok: #18a99c; --err: #e5484d; --miss: #e0a400;
+      --radius: 16px; --shadow-soft: 0 8px 22px rgba(16,24,40,.07); --shadow: 0 16px 42px rgba(16,24,40,.11);
+    }
+    * , *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: #fff; color: var(--ink); font-family: "Space Grotesk","Noto Sans",Arial,sans-serif; -webkit-font-smoothing: antialiased; }
+
+    /* ===== Qualitative viewer (scoped under .qv) ===== */
+    .qv { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+    .qv h2 { font-size: clamp(28px,3.6vw,42px); font-weight: 700; letter-spacing: -0.035em; margin: 0 0 8px; }
+    .qv .qv-lead { color: var(--muted); font-size: 16px; line-height: 1.6; max-width: 760px; margin: 0 0 26px; }
+    .qv .qv-lead strong { color: var(--ink); }
+
+    .qv-top { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; justify-content: space-between; margin-bottom: 16px; }
+    .qv-nav { display: flex; align-items: center; gap: 8px; }
+    .qv-navbtn { width: 40px; height: 40px; min-width: 40px; padding: 0; border: 1px solid var(--line); border-radius: 999px;
+      background: #fff; color: var(--ink); font-size: 16px; cursor: pointer; box-shadow: var(--shadow-soft);
+      display: grid; place-items: center; transition: background .15s, border-color .15s; }
+    .qv-navbtn:hover { border-color: rgba(24,169,156,.5); }
+    .qv-select { font: inherit; font-size: 14px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line);
+      background: #fff; color: var(--ink); cursor: pointer; box-shadow: var(--shadow-soft); max-width: 320px; }
+
+    .qv-methods { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; box-shadow: var(--shadow-soft); }
+    .qv-m { border: 0; background: transparent; font: inherit; cursor: pointer; padding: 6px 16px; border-radius: 999px; color: var(--muted); line-height: 1.1; text-align: center; transition: background .15s, color .15s; }
+    .qv-m .lbl { display: block; font-size: 14px; font-weight: 600; }
+    .qv-m .iou { display: block; font-size: 11px; margin-top: 2px; opacity: .9; }
+    .qv-m[aria-pressed="true"] { color: #fff; }
+    .qv-m.gpt[aria-pressed="true"] { background: var(--gpt); }
+    .qv-m.qwen[aria-pressed="true"] { background: var(--qwen); }
+    .qv-m.adcraft[aria-pressed="true"] { background: var(--adcraft); }
+
+    .qv-meta { font-size: 15px; color: var(--muted); margin-bottom: 12px; }
+    .qv-meta strong { color: var(--ink); font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin-right: 8px; }
+
+    .qv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: var(--light); color: var(--ink); border: 1px solid var(--line); }
+    .chip.err { color: var(--err); border-color: rgba(229,72,77,.35); background: rgba(229,72,77,.08); }
+    .chip.miss { color: #7a5a00; border-color: rgba(224,164,0,.4); background: rgba(224,164,0,.12); }
+    .chip.method { color: #fff; border: 0; }
+
+    .qv-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+    .qv-key { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); }
+    .qv-key .swatch { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; background: #fff; }
+    .qv-key .goldframe { box-shadow: 0 0 0 3px var(--gold) inset; }
+    .ic { width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(16,24,40,.28); display: grid; place-items: center; }
+    .ic svg { width: 14px; height: 14px; }
+    .ic.ok { color: var(--ok); } .ic.err { color: var(--err); } .ic.miss { color: var(--miss); }
+
+    .qv-strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px; align-items: start; }
+    @media (max-width: 900px) { .qv-strip { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 520px) { .qv-strip { grid-template-columns: repeat(3, 1fr); } }
+
+    .cell { position: relative; border-radius: 12px; transition: transform .3s ease; transition-delay: calc(var(--i,0) * 12ms); }
+    .cell.gt { box-shadow: 0 0 0 3px var(--gold); }
+    .cell.dropped { transform: scale(.85); }
+    .thumb { position: relative; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: #0b1620;
+      transition: opacity .3s ease, filter .3s ease; transition-delay: calc(var(--i,0) * 12ms); }
+    .cell.dropped .thumb { opacity: .48; filter: grayscale(.6) brightness(.82); }
+    .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+    .ph { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; font-weight: 700; color: #fff;
+      background: linear-gradient(135deg, #2b3a55, var(--accent)); }
+    .num { position: absolute; top: 6px; left: 6px; z-index: 3; padding: 1px 7px; border-radius: 999px;
+      background: rgba(6,31,37,.82); color: #fff; font-size: 11px; font-weight: 600; }
+    .cell .ic { position: absolute; top: 6px; right: 6px; z-index: 3; }
+
+    .qv-m:focus-visible, .qv-navbtn:focus-visible, .qv-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cell, .thumb { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <section class="qv">
+    <h2>Qualitative Examples</h2>
+    <p class="qv-lead">
+      One ad at a time. Pick a method — shots it <strong>kept</strong> stay bright, shots it <strong>dropped</strong> fade
+      back. The gold frame marks the editor's cut (ground truth); the corner icon reads each shot against it.
+    </p>
+
+    <div class="qv-top">
+      <div class="qv-nav">
+        <button class="qv-navbtn" id="qv-prev" type="button" aria-label="Previous ad">&larr;</button>
+        <select class="qv-select" id="qv-select" aria-label="Jump to ad"></select>
+        <button class="qv-navbtn" id="qv-next" type="button" aria-label="Next ad">&rarr;</button>
+      </div>
+      <div class="qv-methods" role="group" aria-label="Active method">
+        <button class="qv-m gpt" data-m="gpt" type="button" aria-pressed="false"><span class="lbl">GPT-5.6</span><span class="iou"></span></button>
+        <button class="qv-m qwen" data-m="qwen" type="button" aria-pressed="false"><span class="lbl">Qwen-ZS</span><span class="iou"></span></button>
+        <button class="qv-m adcraft" data-m="adcraft" type="button" aria-pressed="true"><span class="lbl">AdCraft (ours)</span><span class="iou"></span></button>
+      </div>
+    </div>
+
+    <div class="qv-meta"><strong id="qv-brand"></strong><span id="qv-sub"></span></div>
+    <div class="qv-chips" id="qv-chips"></div>
+
+    <div class="qv-legend" id="qv-legend"></div>
+
+    <div class="qv-strip" id="qv-strip"></div>
+  </section>
+
+  <script src="qual_data.js"></script>
+  <script>
+    (function () {
+      var ICON = {
+        ok:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>',
+        err:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+        miss: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="7"/></svg>'
+      };
+      var METHOD_LABEL = { gpt: "GPT-5.6", qwen: "Qwen-ZS", adcraft: "AdCraft" };
+
+      // Drop trivial ads where the editor kept every shot (GT == all shots).
+      var QUAL = (window.QUAL_DATA || window.QUAL || []).filter(function (ex) { return ex.gt.length < ex.shots; });
+      if (!QUAL.length) return;
+
+      var sel = document.getElementById("qv-select");
+      var strip = document.getElementById("qv-strip");
+      var brandEl = document.getElementById("qv-brand");
+      var subEl = document.getElementById("qv-sub");
+      var chipsEl = document.getElementById("qv-chips");
+      var mBtns = Array.prototype.slice.call(document.querySelectorAll(".qv-m"));
+      var pad2 = function (n) { return String(n).padStart(2, "0"); };
+      var fmt = function (x) { return x == null ? "—" : Number(x).toFixed(2); };
+      var idx = 0, method = "adcraft";
+
+      QUAL.forEach(function (ex, i) {
+        var o = document.createElement("option");
+        o.value = i;
+        o.textContent = ex.brand + " — " + ex.shots + " shots";
+        sel.appendChild(o);
+      });
+
+      // static legend
+      document.getElementById("qv-legend").innerHTML =
+        '<span class="qv-key"><span class="swatch goldframe"></span>editor’s cut</span>' +
+        '<span class="qv-key"><span class="ic ok">' + ICON.ok + '</span>correct keep</span>' +
+        '<span class="qv-key"><span class="ic err">' + ICON.err + '</span>over-selection</span>' +
+        '<span class="qv-key"><span class="ic miss">' + ICON.miss + '</span>missed keep</span>';
+
+      function iconFor(kept, inGt) {
+        if (kept && inGt) return { cls: "ok", svg: ICON.ok };
+        if (kept && !inGt) return { cls: "err", svg: ICON.err };
+        if (!kept && inGt) return { cls: "miss", svg: ICON.miss };
+        return null;
+      }
+
+      function applyEmphasis() {
+        var ex = QUAL[idx];
+        var kept = new Set(ex[method] || []);
+        var gt = new Set(ex.gt || []);
+        strip.querySelectorAll(".cell").forEach(function (cell) {
+          var s = +cell.dataset.shot;
+          var isKept = kept.has(s), inGt = gt.has(s);
+          cell.classList.toggle("dropped", !isKept);
+          var slot = cell.querySelector(".icslot");
+          var ic = iconFor(isKept, inGt);
+          slot.className = "icslot" + (ic ? " ic " + ic.cls : "");
+          slot.innerHTML = ic ? ic.svg : "";
+        });
+        mBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.m === method ? "true" : "false"); });
+        renderChips();
+      }
+
+      function renderChips() {
+        var ex = QUAL[idx];
+        var kept = ex[method] || [], gt = ex.gt || [];
+        var gtSet = new Set(gt), keptSet = new Set(kept);
+        var K = kept.length, G = gt.length;
+        var M = kept.filter(function (s) { return gtSet.has(s); }).length;   // kept ∩ gt
+        var X = kept.filter(function (s) { return !gtSet.has(s); }).length;  // kept ∖ gt (over-selected)
+        var Y = gt.filter(function (s) { return !keptSet.has(s); }).length;  // gt ∖ kept (missed)
+        var m = ex.m[method] || {};
+        var col = method === "gpt" ? "var(--gpt)" : method === "qwen" ? "var(--qwen)" : "var(--adcraft)";
+        chipsEl.innerHTML =
+          '<span class="chip">' + K + " kept by " + METHOD_LABEL[method] + '</span>' +
+          '<span class="chip">' + M + " match the edit</span>" +
+          '<span class="chip err">' + X + " over-selected</span>" +
+          '<span class="chip miss">' + Y + " missed</span>" +
+          '<span class="chip method" style="background:' + col + '">IoU ' + fmt(m.iou) + "</span>" +
+          '<span class="chip method" style="background:' + col + '">F1 ' + fmt(m.f1) + "</span>";
+      }
+
+      function render() {
+        var ex = QUAL[idx];
+        sel.value = idx;
+        brandEl.textContent = ex.brand;
+        subEl.textContent = ex.industry + " · " + ex.shots + " shots · " + ex.gt.length + " kept by editor";
+        mBtns.forEach(function (b) {
+          var mm = ex.m[b.dataset.m];
+          b.querySelector(".iou").textContent = "IoU " + fmt(mm && mm.iou);
+        });
+        var gt = new Set(ex.gt || []);
+        strip.innerHTML = "";
+        for (var s = 1; s <= ex.shots; s++) {
+          var src = "qual_examples/" + ex.id + "/s" + pad2(s) + ".png";
+          var cell = document.createElement("div");
+          cell.className = "cell" + (gt.has(s) ? " gt" : "");
+          cell.dataset.shot = s;
+          cell.style.setProperty("--i", s - 1);
+          cell.innerHTML =
+            '<div class="thumb"><div class="ph">' + s + '</div>' +
+            '<img src="' + src + '" alt="Shot ' + s + '" loading="lazy" onerror="this.style.display=\'none\'"></div>' +
+            '<span class="num">' + s + '</span>' +
+            '<span class="icslot"></span>';
+          strip.appendChild(cell);
+        }
+        applyEmphasis();
+      }
+
+      mBtns.forEach(function (b) { b.addEventListener("click", function () { method = b.dataset.m; applyEmphasis(); }); });
+      document.getElementById("qv-prev").addEventListener("click", function () { idx = (idx - 1 + QUAL.length) % QUAL.length; render(); });
+      document.getElementById("qv-next").addEventListener("click", function () { idx = (idx + 1) % QUAL.length; render(); });
+      sel.addEventListener("change", function () { idx = +sel.value; render(); });
+      document.addEventListener("keydown", function (e) {
+        if (e.target && e.target.tagName === "SELECT") return;
+        if (e.key === "ArrowLeft") { idx = (idx - 1 + QUAL.length) % QUAL.length; render(); }
+        else if (e.key === "ArrowRight") { idx = (idx + 1) % QUAL.length; render(); }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
