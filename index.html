@@ -26,9 +26,13 @@
       --shadow-soft: 0 8px 22px rgba(16, 24, 40, 0.07);
       /* qualitative ribbon colors */
       --gt: #f5b301;
-      --gpt: #8b5cf6;
-      --qwen: #3b82f6;
+      --gpt: #8257e6;
+      --qwen: #2f6bff;
       --adcraft: var(--accent);
+      --gold: #e0a400;
+      --ok: #18a99c;
+      --err: #e5484d;
+      --miss: #e0a400;
     }
 
     html { scroll-behavior: smooth; }
@@ -88,7 +92,7 @@
       max-width: 1120px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) 360px;
+      grid-template-columns: minmax(0, 1fr) 500px;
       gap: 38px;
       align-items: center;
     }
@@ -246,41 +250,51 @@
     tr.ours td { font-weight: 600; }
     td.best { font-weight: 700; color: var(--button-hover); }
 
-    /* ===== Qualitative viewer (method-toggle) ===== */
-    .navbtn { width: 40px; min-width: 40px; padding: 0; }
+    /* ===== Qualitative viewer (method-toggle + status icons) ===== */
     .qv-top { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; justify-content: space-between; margin-bottom: 16px; }
     .qv-nav { display: flex; align-items: center; gap: 8px; }
-    .qv-nav select {
-      font: inherit; font-size: 14px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line);
-      background: #fff; color: var(--text); cursor: pointer; box-shadow: var(--shadow-soft); max-width: 340px;
-    }
+    .qv-navbtn { width: 40px; height: 40px; min-width: 40px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--text); font-size: 16px; cursor: pointer; box-shadow: var(--shadow-soft); display: grid; place-items: center; transition: background .15s, border-color .15s; }
+    .qv-navbtn:hover { border-color: rgba(24,169,156,.5); }
+    .qv-select { font: inherit; font-size: 14px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--text); cursor: pointer; box-shadow: var(--shadow-soft); max-width: 320px; }
     .qv-methods { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; box-shadow: var(--shadow-soft); }
-    .qm { border: 0; background: transparent; font: inherit; cursor: pointer; padding: 6px 16px; border-radius: 999px; color: var(--muted); line-height: 1.1; text-align: center; transition: background .15s, color .15s; }
-    .qm .qm-label { display: block; font-size: 14px; font-weight: 600; }
-    .qm .qm-iou { display: block; font-size: 11px; margin-top: 2px; opacity: .9; }
-    .qm.active { color: #fff; }
-    .qm.gpt.active { background: var(--gpt); }
-    .qm.qwen.active { background: var(--qwen); }
-    .qm.adcraft.active { background: var(--adcraft); }
+    .qv-m { border: 0; background: transparent; font: inherit; cursor: pointer; padding: 6px 16px; border-radius: 999px; color: var(--muted); line-height: 1.1; text-align: center; transition: background .15s, color .15s; }
+    .qv-m .lbl { display: block; font-size: 14px; font-weight: 600; }
+    .qv-m .iou { display: block; font-size: 11px; margin-top: 2px; opacity: .9; }
+    .qv-m[aria-pressed="true"] { color: #fff; }
+    .qv-m.gpt[aria-pressed="true"] { background: var(--gpt); }
+    .qv-m.qwen[aria-pressed="true"] { background: var(--qwen); }
+    .qv-m.adcraft[aria-pressed="true"] { background: var(--adcraft); }
 
-    .qv-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-bottom: 12px; }
-    .qv-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
-    .qv-sub { color: var(--muted); font-size: 14px; }
-    .qv-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 18px; }
+    .qv-meta { font-size: 15px; color: var(--muted); margin-bottom: 12px; }
+    .qv-meta strong { color: var(--text); font-size: 19px; font-weight: 700; letter-spacing: -0.02em; margin-right: 8px; }
+    .qv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--light); color: var(--text); border: 1px solid var(--line); }
+    .chip.err { color: var(--err); border-color: rgba(229,72,77,.35); background: rgba(229,72,77,.08); }
+    .chip.miss { color: #7a5a00; border-color: rgba(224,164,0,.4); background: rgba(224,164,0,.12); }
+    .chip.method { color: #fff; border: 0; }
+
+    .qv-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
     .qv-key { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); }
-    .qv-key i { width: 16px; height: 16px; border-radius: 4px; display: inline-block; }
-    .k-gold { background: #fff; box-shadow: 0 0 0 3px var(--gt) inset; }
-    .k-kept { background: #b9c2ca; }
-    .k-drop { background: #b9c2ca; opacity: .48; filter: grayscale(.6) brightness(.82); }
+    .qv-key .swatch { width: 20px; height: 20px; border-radius: 5px; display: grid; place-items: center; background: #fff; }
+    .qv-key .goldframe { box-shadow: 0 0 0 3px var(--gold) inset; }
+    .ic { width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(16,24,40,.28); display: grid; place-items: center; }
+    .ic svg { width: 14px; height: 14px; }
+    .ic.ok { color: var(--ok); } .ic.err { color: var(--err); } .ic.miss { color: var(--miss); }
 
-    .shot-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 16px; align-items: start; }
-    .qshot { position: relative; border-radius: 12px; background: #fff; transition: transform .18s ease; }
-    .qshot.gt { box-shadow: 0 0 0 3px var(--gt); }
-    .qshot.dropped { transform: scale(.85); }
-    .qshot .thumb { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; cursor: zoom-in; transition: opacity .18s ease, filter .18s ease; }
-    .qshot.dropped .thumb { opacity: .48; filter: grayscale(.6) brightness(.82); }
-    .qshot .thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
-    .qshot .snum { position: absolute; top: 6px; left: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(6,31,37,.82); color: #fff; font-size: 11px; font-weight: 600; }
+    .qv-strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 14px; align-items: start; }
+    @media (max-width: 900px) { .qv-strip { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 520px) { .qv-strip { grid-template-columns: repeat(3, 1fr); } }
+    .cell { position: relative; border-radius: 12px; transition: transform .3s ease; transition-delay: calc(var(--i,0) * 12ms); }
+    .cell.gt { box-shadow: 0 0 0 3px var(--gold); }
+    .cell.dropped { transform: scale(.85); }
+    .cell .thumb { position: relative; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: #0b1620; transition: opacity .3s ease, filter .3s ease; transition-delay: calc(var(--i,0) * 12ms); }
+    .cell.dropped .thumb { opacity: .48; filter: grayscale(.6) brightness(.82); }
+    .cell .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; border-radius: 0; }
+    .cell .ph { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #2b3a55, var(--accent)); }
+    .cell .num { position: absolute; top: 6px; left: 6px; z-index: 3; padding: 1px 7px; border-radius: 999px; background: rgba(6,31,37,.82); color: #fff; font-size: 11px; font-weight: 600; }
+    .cell .ic { position: absolute; top: 6px; right: 6px; z-index: 3; }
+    .qv-m:focus-visible, .qv-navbtn:focus-visible, .qv-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .cell, .cell .thumb { transition: none; } }
 
     /* ===== Lightbox ===== */
     .lightbox { display: none; position: fixed; inset: 0; z-index: 1200; background: rgba(6,20,25,.9); place-items: center; padding: 30px; }
@@ -313,7 +327,7 @@
       html { scroll-behavior: auto; }
       .publication-links, .chart-tip, .lightbox { display: none !important; }
       section { padding: 22px 0; }
-      .figure-card, .table-wrap, .method-panel, .hero-preview, .callout, .metric-card, .shot { break-inside: avoid; }
+      .figure-card, .table-wrap, .method-panel, .hero-preview, .callout, .metric-card, .cell { break-inside: avoid; }
       #scatter { max-height: 540px; }
     }
   </style>
@@ -387,8 +401,37 @@
     </div>
   </section>
 
+  <!-- Qualitative -->
+  <section id="qualitative">
+    <div class="container">
+      <h2>Qualitative Examples</h2>
+      <p class="lead">
+        One ad at a time. Pick a method — shots it <strong>kept</strong> stay bright, shots it <strong>dropped</strong> fade
+        back. The gold frame marks the editor's cut (ground truth); the corner icon reads each shot against it.
+      </p>
+
+      <div class="qv-top">
+        <div class="qv-nav">
+          <button class="qv-navbtn" id="qv-prev" type="button" aria-label="Previous ad">&larr;</button>
+          <select class="qv-select" id="qv-select" aria-label="Jump to ad"></select>
+          <button class="qv-navbtn" id="qv-next" type="button" aria-label="Next ad">&rarr;</button>
+        </div>
+        <div class="qv-methods" role="group" aria-label="Active method">
+          <button class="qv-m gpt" data-m="gpt" type="button" aria-pressed="false"><span class="lbl">GPT-5.6</span><span class="iou"></span></button>
+          <button class="qv-m qwen" data-m="qwen" type="button" aria-pressed="false"><span class="lbl">Qwen-ZS</span><span class="iou"></span></button>
+          <button class="qv-m adcraft" data-m="adcraft" type="button" aria-pressed="true"><span class="lbl">AdCraft (ours)</span><span class="iou"></span></button>
+        </div>
+      </div>
+
+      <div class="qv-meta"><strong id="qv-brand"></strong><span id="qv-sub"></span></div>
+      <div class="qv-chips" id="qv-chips"></div>
+      <div class="qv-legend" id="qv-legend"></div>
+      <div class="qv-strip" id="qv-strip"></div>
+    </div>
+  </section>
+
   <!-- Task -->
-  <section id="task">
+  <section id="task" class="light">
     <div class="container-narrow">
       <h2>The Task: Shot Selection as Set Prediction</h2>
       <div class="content justified">
@@ -405,44 +448,6 @@
           reward indiscriminate over-selection.
         </p>
       </div>
-    </div>
-  </section>
-
-  <!-- Qualitative -->
-  <section id="qualitative" class="light">
-    <div class="container">
-      <h2>Qualitative Examples</h2>
-      <p class="lead">
-        16 focal ads from the benchmark. Pick a method to re-emphasize the shot strip — shots it <strong>kept</strong> stay
-        bright, shots it <strong>dropped</strong> fade back. A persistent gold frame marks the editor's cut (ground truth):
-        a bright shot with no gold frame is over-selection; a dimmed shot that still has a gold frame is a missed keep.
-      </p>
-
-      <div class="qv-top">
-        <div class="qv-nav">
-          <button class="button ghost navbtn" id="qv-prev" type="button" aria-label="Previous ad">&larr;</button>
-          <select id="qv-select" aria-label="Jump to ad"></select>
-          <button class="button ghost navbtn" id="qv-next" type="button" aria-label="Next ad">&rarr;</button>
-        </div>
-        <div class="qv-methods" role="group" aria-label="Active method">
-          <button class="qm gpt" data-m="gpt" type="button"><span class="qm-label">GPT-5.6</span><span class="qm-iou"></span></button>
-          <button class="qm qwen" data-m="qwen" type="button"><span class="qm-label">Qwen-ZS</span><span class="qm-iou"></span></button>
-          <button class="qm adcraft active" data-m="adcraft" type="button"><span class="qm-label">AdCraft (ours)</span><span class="qm-iou"></span></button>
-        </div>
-      </div>
-
-      <div class="qv-meta">
-        <span class="qv-title" id="qv-title"></span>
-        <span class="qv-sub" id="qv-sub"></span>
-      </div>
-
-      <div class="qv-legend">
-        <span class="qv-key"><i class="k-gold"></i>Editor's cut (GT)</span>
-        <span class="qv-key"><i class="k-kept"></i>Kept by active method</span>
-        <span class="qv-key"><i class="k-drop"></i>Dropped</span>
-      </div>
-
-      <div class="shot-strip" id="shot-strip"></div>
     </div>
   </section>
 
@@ -677,66 +682,123 @@
     lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
 
-    // ----- Qualitative viewer (method-toggle) -----
+    // ----- Qualitative viewer (method-toggle + status icons) -----
     (function () {
-      // Drop trivial ads where the editor kept every shot (GT == all shots).
-      const QUAL = (window.QUAL_DATA || window.QUAL || []).filter((ex) => ex.gt.length < ex.shots);
-      if (!QUAL.length) return;
-      const sel = document.getElementById("qv-select");
-      const strip = document.getElementById("shot-strip");
-      const titleEl = document.getElementById("qv-title");
-      const subEl = document.getElementById("qv-sub");
-      const mBtns = Array.from(document.querySelectorAll(".qm"));
-      const pad2 = (n) => String(n).padStart(2, "0");
-      const fmt = (x) => (x == null ? "—" : Number(x).toFixed(2));
-      let idx = 0;
-      let method = "adcraft"; // default active
+      var ICON = {
+        ok:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>',
+        err:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+        miss: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="7"/></svg>'
+      };
+      var METHOD_LABEL = { gpt: "GPT-5.6", qwen: "Qwen-ZS", adcraft: "AdCraft" };
 
-      QUAL.forEach((ex, i) => {
-        const o = document.createElement("option");
+      // Drop trivial ads where the editor kept every shot (GT == all shots).
+      var QUAL = (window.QUAL_DATA || window.QUAL || []).filter(function (ex) { return ex.gt.length < ex.shots; });
+      if (!QUAL.length) return;
+
+      var sel = document.getElementById("qv-select");
+      var strip = document.getElementById("qv-strip");
+      var brandEl = document.getElementById("qv-brand");
+      var subEl = document.getElementById("qv-sub");
+      var chipsEl = document.getElementById("qv-chips");
+      var mBtns = Array.prototype.slice.call(document.querySelectorAll(".qv-m"));
+      var pad2 = function (n) { return String(n).padStart(2, "0"); };
+      var fmt = function (x) { return x == null ? "—" : Number(x).toFixed(2); };
+      var method = "adcraft"; // default active
+      var start = QUAL.findIndex(function (ex) { return ex.brand === "Enjoy Illinois"; });
+      var idx = start >= 0 ? start : 0; // default ad
+
+      QUAL.forEach(function (ex, i) {
+        var o = document.createElement("option");
         o.value = i;
-        o.textContent = `${ex.brand} — ${ex.shots} shots`;
+        o.textContent = ex.brand + " — " + ex.shots + " shots";
         sel.appendChild(o);
       });
 
-      // Re-emphasize the strip for the active method (no rebuild): kept = bright, dropped = dimmed+shrunk.
+      document.getElementById("qv-legend").innerHTML =
+        '<span class="qv-key"><span class="swatch goldframe"></span>editor’s cut</span>' +
+        '<span class="qv-key"><span class="ic ok">' + ICON.ok + '</span>correct keep</span>' +
+        '<span class="qv-key"><span class="ic err">' + ICON.err + '</span>over-selection</span>' +
+        '<span class="qv-key"><span class="ic miss">' + ICON.miss + '</span>missed keep</span>';
+
+      function iconFor(kept, inGt) {
+        if (kept && inGt) return { cls: "ok", svg: ICON.ok };
+        if (kept && !inGt) return { cls: "err", svg: ICON.err };
+        if (!kept && inGt) return { cls: "miss", svg: ICON.miss };
+        return null;
+      }
+
       function applyEmphasis() {
-        const kept = new Set(QUAL[idx][method] || []);
-        strip.querySelectorAll(".qshot").forEach((card) => {
-          card.classList.toggle("dropped", !kept.has(+card.dataset.shot));
+        var ex = QUAL[idx];
+        var kept = new Set(ex[method] || []);
+        var gt = new Set(ex.gt || []);
+        strip.querySelectorAll(".cell").forEach(function (cell) {
+          var s = +cell.dataset.shot;
+          var isKept = kept.has(s), inGt = gt.has(s);
+          cell.classList.toggle("dropped", !isKept);
+          var slot = cell.querySelector(".icslot");
+          var ic = iconFor(isKept, inGt);
+          slot.className = "icslot" + (ic ? " ic " + ic.cls : "");
+          slot.innerHTML = ic ? ic.svg : "";
         });
-        mBtns.forEach((b) => b.classList.toggle("active", b.dataset.m === method));
+        mBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.m === method ? "true" : "false"); });
+        renderChips();
+      }
+
+      function renderChips() {
+        var ex = QUAL[idx];
+        var kept = ex[method] || [], gt = ex.gt || [];
+        var gtSet = new Set(gt), keptSet = new Set(kept);
+        var K = kept.length;
+        var M = kept.filter(function (s) { return gtSet.has(s); }).length;
+        var X = kept.filter(function (s) { return !gtSet.has(s); }).length;
+        var Y = gt.filter(function (s) { return !keptSet.has(s); }).length;
+        var m = ex.m[method] || {};
+        var col = method === "gpt" ? "var(--gpt)" : method === "qwen" ? "var(--qwen)" : "var(--adcraft)";
+        chipsEl.innerHTML =
+          '<span class="chip">' + K + " kept by " + METHOD_LABEL[method] + "</span>" +
+          '<span class="chip">' + M + " match the edit</span>" +
+          '<span class="chip err">' + X + " over-selected</span>" +
+          '<span class="chip miss">' + Y + " missed</span>" +
+          '<span class="chip method" style="background:' + col + '">IoU ' + fmt(m.iou) + "</span>" +
+          '<span class="chip method" style="background:' + col + '">F1 ' + fmt(m.f1) + "</span>";
       }
 
       function render() {
-        const ex = QUAL[idx];
+        var ex = QUAL[idx];
         sel.value = idx;
-        titleEl.textContent = ex.brand;
-        subEl.textContent = `${ex.industry} · ${ex.shots} shots · ${ex.gt.length} in editor's cut`;
-        // per-method IoU under each segmented button
-        mBtns.forEach((b) => {
-          const mm = ex.m[b.dataset.m];
-          b.querySelector(".qm-iou").textContent = "IoU " + fmt(mm && mm.iou);
+        brandEl.textContent = ex.brand;
+        subEl.textContent = ex.industry + " · " + ex.shots + " shots · " + ex.gt.length + " kept by editor";
+        mBtns.forEach(function (b) {
+          var mm = ex.m[b.dataset.m];
+          b.querySelector(".iou").textContent = "IoU " + fmt(mm && mm.iou);
         });
-        // build the shot strip (gt gets a persistent gold frame in both states)
-        const gt = new Set(ex.gt || []);
+        var gt = new Set(ex.gt || []);
         strip.innerHTML = "";
-        for (let s = 1; s <= ex.shots; s++) {
-          const src = `static/qual_examples/${ex.id}/s${pad2(s)}.png`;
-          const card = document.createElement("div");
-          card.className = "qshot" + (gt.has(s) ? " gt" : "");
-          card.dataset.shot = s;
-          card.innerHTML = `<div class="thumb"><span class="snum">${s}</span><img src="${src}" alt="Shot ${s}" loading="lazy"></div>`;
-          card.querySelector(".thumb").addEventListener("click", () => openLb(src, `${ex.brand} — shot ${s} of ${ex.shots}`));
-          strip.appendChild(card);
+        for (var s = 1; s <= ex.shots; s++) {
+          var src = "static/qual_examples/" + ex.id + "/s" + pad2(s) + ".png";
+          var cell = document.createElement("div");
+          cell.className = "cell" + (gt.has(s) ? " gt" : "");
+          cell.dataset.shot = s;
+          cell.style.setProperty("--i", s - 1);
+          cell.innerHTML =
+            '<div class="thumb"><div class="ph">' + s + '</div>' +
+            '<img src="' + src + '" alt="Shot ' + s + '" loading="lazy" onerror="this.style.display=\'none\'"></div>' +
+            '<span class="num">' + s + '</span>' +
+            '<span class="icslot"></span>';
+          strip.appendChild(cell);
         }
         applyEmphasis();
       }
 
-      mBtns.forEach((b) => b.addEventListener("click", () => { method = b.dataset.m; applyEmphasis(); }));
-      document.getElementById("qv-prev").addEventListener("click", () => { idx = (idx - 1 + QUAL.length) % QUAL.length; render(); });
-      document.getElementById("qv-next").addEventListener("click", () => { idx = (idx + 1) % QUAL.length; render(); });
-      sel.addEventListener("change", () => { idx = +sel.value; render(); });
+      mBtns.forEach(function (b) { b.addEventListener("click", function () { method = b.dataset.m; applyEmphasis(); }); });
+      document.getElementById("qv-prev").addEventListener("click", function () { idx = (idx - 1 + QUAL.length) % QUAL.length; render(); });
+      document.getElementById("qv-next").addEventListener("click", function () { idx = (idx + 1) % QUAL.length; render(); });
+      sel.addEventListener("change", function () { idx = +sel.value; render(); });
+      document.addEventListener("keydown", function (e) {
+        if (e.target && e.target.tagName === "SELECT") return;
+        if (e.key === "ArrowLeft") { idx = (idx - 1 + QUAL.length) % QUAL.length; render(); }
+        else if (e.key === "ArrowRight") { idx = (idx + 1) % QUAL.length; render(); }
+      });
 
       render();
     })();
